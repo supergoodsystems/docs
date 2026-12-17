@@ -1,13 +1,52 @@
 # Table of contents
 
-* [How It Works](README.md)
-* [Get Started](getting-started.md)
+* [Supergood](README.md)
+* [Connect to the MCP server](api-reference/mcp-server.md)
+* [Signup API](auth.md)
+
+## Guides
+
+* [Getting started](guides/README.md)
+* [Platform authentication](guides/platform-authentication.md)
+* [Generate integrations](guides/generating-integrations.md)
+* [Maintain integrations](guides/maintaining-integrations.md)
+* [The Antibrowser](guides/antibrowser.md)
+* [Windows desktop applications](guides/desktop-apps.md)
+
+## API reference
+
+* [Endpoint index](api-reference/README.md)
+* [API keys and credentials](api-reference/credentials.md)
+* [Endpoints and URLs](api-reference/endpoints-and-urls.md)
+* [Errors and rate limits](api-reference/errors-and-rate-limits.md)
+* [Service accounts](api-reference/service-accounts.md)
+* [Roll back an integration](api-reference/rolling-back-integrations.md)
+* [Build errors](api-reference/build-api-errors.md)
+* [Run integrations](api-reference/run-integrations.md)
+* [Runs and logs](api-reference/runs.md)
+* [Integration issues](api-reference/issues.md)
+* [Webhooks](api-reference/webhooks.md)
+* [Run callbacks](api-reference/callbacks.md)
+* [Webhook events](api-reference/webhook-events.md)
+* [Antibrowser API](api-reference/antibrowser-api.md)
+  * [Working with the Antibrowser](api-reference/working-with-antibrowser.md)
+  * [Authentication and limits](api-reference/antibrowser-api-overview.md)
+  * [Sessions](api-reference/antibrowser-sessions.md)
+  * [Live links](api-reference/antibrowser-live-links.md)
+  * [Files](api-reference/antibrowser-files.md)
+  * [Events](api-reference/antibrowser-events.md)
+  * [Recordings](api-reference/antibrowser-recordings.md)
+  * [Identity management](api-reference/antibrowser-identities.md)
+  * [Antibrowser MCP server](api-reference/antibrowser-mcp.md)
+  * [Data handling and retention](api-reference/antibrowser-data-handling.md)
+
+## Legacy API monitoring
+
+* [How monitoring works](monitoring.md)
+* [Install a monitoring client](getting-started.md)
 * [Cost Monitoring](cost-monitoring.md)
 * [Anomaly Detection](anomaly-detection.md)
 * [Security & Data Redaction](security-and-data-redaction.md)
-
-## Integrate with clients
-
 * [Node](integrate-with-clients/node.js/README.md)
   * [Setup for NestJS on Lambda](integrate-with-clients/node.js/setup-for-nestjs-on-lambda.md)
   * [Setup for Node](integrate-with-clients/node.js/node.js.md)

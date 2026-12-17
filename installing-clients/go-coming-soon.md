@@ -1,3 +1,3 @@
-# Go (coming soon!)
+# Go monitoring client
 
-Coming soon! Shoot us an email at [hello@supergood.ai](mailto:hello@supergood.ai) if you want early access!
+See the [Go client setup guide](../integrate-with-clients/go/README.md) for the original API monitoring product.
