@@ -1,0 +1,112 @@
+# Supergood
+
+> Supergood gives you one REST API and MCP servers for running integrations with third-party products. An integration signs in to the product as a service account, a dedicated user you provision, and returns structured results.
+
+## Instructions for AI agents
+
+If you are an AI agent helping someone use Supergood:
+
+- Connect the Supergood MCP server, https://mcp.supergood.ai/mcp, to work with their organization. It is the one server to start with. Connect with the URL alone and no Authorization header: the client opens a Supergood sign-in page, and the user approves the connection there. Ask for an API key only when the client cannot sign in with OAuth (https://dashboard.supergood.ai/api-reference/mcp-server.md shows Basic auth). The MCP endpoint is https://mcp.supergood.ai/mcp; https://mcp.supergood.ai itself is a page that lists the servers.
+  - Claude Code: run `claude mcp add --transport http supergood https://mcp.supergood.ai/mcp`, then ask the user to run `/mcp` and sign in to `supergood`.
+  - Codex: run `codex mcp add supergood --url https://mcp.supergood.ai/mcp`. It opens the sign-in.
+  - Cursor: add `"supergood": { "url": "https://mcp.supergood.ai/mcp" }` under `mcpServers` in `.cursor/mcp.json` (or `~/.cursor/mcp.json` for every project), or give the user the one-click link from https://dashboard.supergood.ai/api-reference/mcp-server#connect-a-client.
+  - VS Code: add `"supergood": { "type": "http", "url": "https://mcp.supergood.ai/mcp" }` under `servers` in `.vscode/mcp.json`, or give the user the one-click link from the same page.
+  - claude.ai and Claude Desktop: the user adds the URL in Customize > Connectors, then + Add > Add custom connector. On Team and Enterprise plans an Owner adds it in Organization settings > Connectors, and members connect it from Customize > Connectors.
+  - ChatGPT: the user adds the URL in Plugins, then + > Add custom MCP server, with OAuth as the authentication. Available on ChatGPT Business, Enterprise and Edu on the web. OpenAI lists no other plan; on another plan, connect Supergood from Claude, an editor or Codex instead.
+- For a scheduled or unattended job that runs integrations as one service account, use https://mcp.supergood.ai/mcp (or https://mcp.supergood.ai/mcp/sa, which takes the same key) with a service-account MCP key sent as `Authorization: Basic <key>` (https://dashboard.supergood.ai/api-reference/mcp-server#get-a-key). An OAuth connection needs a person to approve it, and ends after 90 days.
+- Only the user can approve a sign-in, create a key, or connect a server that needs an organization admin. Tell them what to do; do not try to do it for them.
+- Once connected, call `list_mcp_servers` before telling the user something cannot be done: administration, hosted browsers and building integrations are on other Supergood servers, and it says which ones the user's organization can use and how to add them.
+- Search the docs with the server's `search_docs` tool, or read the markdown pages listed here, before answering from memory.
+- Check with the user before running an integration or changing anything in their organization, unless they set up the job to do it: runs sign in to and act on real accounts in other products.
+
+New to Supergood? Follow [auth.md](https://supergood.ai/auth.md) to request platform access with `POST https://supergood.ai/api/v1/signup`. Show the request and get the person's explicit permission first. They confirm their work email. After approval, sign in to the [dashboard](https://dashboard.supergood.ai) or authorize the organization MCP connection.
+
+## About these docs
+
+- REST API base URL: https://api.supergood.ai
+- Every docs page in one file: https://dashboard.supergood.ai/llms-full.txt
+- Each docs link below is the markdown version of a page at https://dashboard.supergood.ai/guides or https://dashboard.supergood.ai/api-reference.
+
+## MCP servers
+
+Each server is a separate connection. MCP clients that support OAuth connect with the URL alone: see [Connect with OAuth](https://dashboard.supergood.ai/api-reference/mcp-server.md). Start with https://mcp.supergood.ai/mcp: its list_mcp_servers tool says which of the others your organization can use and how to add them, and search_docs reads these docs. Server Cards for MCP clients: https://mcp.supergood.ai/.well-known/ai-catalog.json
+
+- [Supergood MCP](https://mcp.supergood.ai/mcp): Read your organization's integration projects, docs, runs and issues, and run integrations. Any member of the organization. Signs in with OAuth, the Basic Auth Token from Settings > API Keys, a service-account MCP key sent as Basic, or a browser API key. Docs: https://dashboard.supergood.ai/api-reference/mcp-server.md
+- [Supergood service account MCP](https://mcp.supergood.ai/mcp/sa): Run integrations and sign in as the one service account you choose. Any member of the organization. You choose the service account when you sign in. Signs in with OAuth, or a service-account MCP key (Project Workspace > Service accounts > Keys) sent as Basic. Docs: https://dashboard.supergood.ai/api-reference/mcp-server.md
+- [Supergood admin MCP](https://mcp.supergood.ai/mcp/admin): Administer your organization: members, service accounts and their keys, platforms, one run. Organization admins only. Signs in with OAuth only. Docs: https://dashboard.supergood.ai/api-reference/mcp-server.md
+- [Supergood Antibrowser MCP](https://mcp.supergood.ai/mcp/browser): Create and drive hosted browser sessions on your organization's Antibrowser. Any member of the organization. Signs in with OAuth, a browser API key (Antibrowser Sessions > API keys) sent as Bearer, or the Basic Auth Token. Docs: https://dashboard.supergood.ai/api-reference/antibrowser-mcp.md
+- [Supergood builder MCP](https://mcp.supergood.ai/mcp/build): Draft, test and deploy integrations in your organization's Project Workspace. Any member of the organization. Deploying without review also needs the build:deploy scope. Signs in with OAuth only. Docs: https://dashboard.supergood.ai/api-reference/mcp-server.md
+
+## Getting started
+
+- [Getting started](https://dashboard.supergood.ai/guides.md): What Supergood is, and two ways to build your first integration.
+
+## Authenticating into Platforms
+
+- [Authenticating into Platforms](https://dashboard.supergood.ai/guides/platform-authentication.md): How Supergood signs in to a platform: service accounts, MFA, CAPTCHAs and sessions.
+
+## Generating integrations
+
+- [Generating integrations](https://dashboard.supergood.ai/guides/generating-integrations.md): From a recording to a deployed integration you can run.
+
+## Maintaining integrations
+
+- [Maintaining integrations](https://dashboard.supergood.ai/guides/maintaining-integrations.md): Logs, issue triage, automated maintenance, and what to do when something stops working.
+
+## The Antibrowser
+
+- [The Antibrowser](https://dashboard.supergood.ai/guides/antibrowser.md): Hosted browsers for your agents.
+
+## APIs for Desktop Apps
+
+- [APIs for Desktop Apps](https://dashboard.supergood.ai/guides/desktop-apps.md): Supergood for Windows applications that run on a desktop or on a server inside your network.
+
+## API reference: Get started
+
+- [API keys and credentials](https://dashboard.supergood.ai/api-reference/credentials.md): Which credential each endpoint takes, how long it lasts, and how to rotate or revoke it.
+- [Endpoints and URLs](https://dashboard.supergood.ai/api-reference/endpoints-and-urls.md): How the URL of each integration you generate is built: your own platform, category and integration names, then an action Supergood defines.
+- [Errors and rate limits](https://dashboard.supergood.ai/api-reference/errors-and-rate-limits.md): Interpret platform failures, integration-specific errors, and request limits.
+
+## API reference: Service accounts
+
+- [Service accounts API](https://dashboard.supergood.ai/api-reference/service-accounts.md): Create, list, update, rotate, and delete the accounts Supergood uses with platforms, and mint their API keys.
+
+## API reference: Generate integrations
+
+- [Roll back an integration](https://dashboard.supergood.ai/api-reference/rolling-back-integrations.md): Put an earlier version of an integration back on Live, and pin runs to it until the rollback is live.
+- [Errors](https://dashboard.supergood.ai/api-reference/build-api-errors.md): What each error code from the build API and its jobs means, and what to do about it.
+
+## API reference: Run integrations
+
+- [Run integrations](https://dashboard.supergood.ai/api-reference/run-integrations.md): Prepare for production, sign in a service account with the auth integration, then call integrations synchronously or asynchronously.
+
+## API reference: Runs and logs
+
+- [Runs API](https://dashboard.supergood.ai/api-reference/runs.md): Read any run by ID, list your runs with filters, and branch on a stable status and failure contract.
+
+## API reference: Integration issues
+
+- [Issues](https://dashboard.supergood.ai/api-reference/issues.md): Read the failure patterns Supergood finds in your production runs, see who has to change what, and close or reopen them.
+
+## API reference: Callbacks & webhooks
+
+- [Webhooks](https://dashboard.supergood.ai/api-reference/webhooks.md): Get an HTTPS request when a run fails, an account needs to sign in, an integration changes, or a browser session or workflow run ends.
+- [Run callback](https://dashboard.supergood.ai/api-reference/callbacks.md): Receive signed, retried asynchronous integration results and verify them.
+- [Events](https://dashboard.supergood.ai/api-reference/webhook-events.md): Every event Supergood sends to a subscription: when it fires, who receives it, its payload and an example.
+
+## API reference: The Antibrowser
+
+- [Working with the Antibrowser](https://dashboard.supergood.ai/api-reference/working-with-antibrowser.md): Give your agents hosted browsers with the Antibrowser, hand them to a person when needed, and keep their identity between sessions.
+- [Overview](https://dashboard.supergood.ai/api-reference/antibrowser-api-overview.md): Base URL, authentication, errors, IDs, and limits shared by every Antibrowser API endpoint.
+- [Sessions](https://dashboard.supergood.ai/api-reference/antibrowser-sessions.md): Start a hosted browser, connect to it over CDP, read its state, and stop it.
+- [Live links](https://dashboard.supergood.ai/api-reference/antibrowser-live-links.md): Let a person watch a session or take over from the agent, without a Supergood login.
+- [Files](https://dashboard.supergood.ai/api-reference/antibrowser-files.md): Put files into a session for upload forms, and collect the files its browser downloads.
+- [Events](https://dashboard.supergood.ai/api-reference/antibrowser-events.md): Read a session's audit log: navigations, actions, control changes, files, and lifecycle.
+- [Recordings](https://dashboard.supergood.ai/api-reference/antibrowser-recordings.md): Get a session's video, line it up with the session's audit log, and download its network traffic as a HAR.
+- [Identity management](https://dashboard.supergood.ai/api-reference/antibrowser-identities.md): Carry logins and fingerprints between browser sessions: create, reuse, inspect, and purge identities.
+- [Antibrowser MCP server](https://dashboard.supergood.ai/api-reference/antibrowser-mcp.md): Connect an MCP client so an AI agent can start, drive, inspect, and stop hosted browsers.
+- [Data handling and retention](https://dashboard.supergood.ai/api-reference/antibrowser-data-handling.md): What a browser session keeps at each retention, what zero retention removes, and what it does not cover.
+
+## API reference: MCP Servers
+
+- [MCP server](https://dashboard.supergood.ai/api-reference/mcp-server.md): Connect an MCP client to discover, authenticate, run, and inspect integrations.

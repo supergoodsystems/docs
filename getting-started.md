@@ -1,4 +1,6 @@
-# Get Started
+# Set up an API monitoring client
+
+> These pages describe the original API monitoring clients. For current Supergood APIs and MCP tools, see [Getting started](guides/README.md).
 
 To get started:
 

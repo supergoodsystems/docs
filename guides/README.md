@@ -1,0 +1,270 @@
+# Getting started
+
+> What Supergood is, and two ways to build your first integration.
+
+Source: https://dashboard.supergood.ai/guides
+
+## Introduction
+
+Supergood turns actions behind a login into fully documented APIs and MCP tools for enterprise SaaS, web portals and Windows desktop applications. It automatically maintains the APIs as those applications change.
+
+Use Supergood when the official API is missing or lacks a read or write you need. Each endpoint performs one operation. Developers can call it directly, agents can use it as a tool and operators can use it as a node in an existing automation.
+
+### Request access to Supergood
+
+**New to Supergood?** [Request access](https://supergood.ai/get-api) or have your agent follow our [signup guide](../auth.md).
+
+**Already have access?** Open the [dashboard](https://dashboard.supergood.ai) or [connect your agent through MCP](https://mcp.supergood.ai/llms.txt).
+
+- **Apply yourself.** Enter your work email, name the application or portal and describe the actions you need. For example, read approved orders from Oracle JDE and write shipment tracking numbers back to those orders.
+- **Apply through an agent.** Review the details and give explicit permission before your agent submits them. You can skip the API Report Card, even if your application is unlisted.
+
+Confirm your work email yourself so Supergood can review the request. A receipt confirms submission only. After approval, sign in and choose the MCP or UI quick start below. Never share a verification link, password or MFA code with an agent.
+
+### How does Supergood work?
+
+You record yourself doing a task on a platform, and Supergood turns the network calls behind it into a documented RESTful API. It takes five steps:
+
+1. **Set up a service account.** Create a user for Supergood on the platform and save its login as a [service account](platform-authentication.md#service-accounts). You can provision a phone number and custom email domains through Supergood, which reads the codes sent to them, so MFA is handled automatically.
+2. **Record the task.** Use the recorder in the Supergood Dashboard, or the [Antibrowser](antibrowser.md) over MCP, to record signing in and performing the actions inside the platform.
+3. **Supergood generates the API, fully instrumented.** Supergood analyzes the web pages, the JavaScript and the underlying network calls, then cuts up and pieces together the set of network calls into an API call, and generates its documentation. Every API is generated with instrumentation built in, so each run is fully observable in the [logs](maintaining-integrations.md#logs).
+4. **Deploy anywhere.** Deploy each integration as a normal [RESTful API](../api-reference/run-integrations.md) you call from your own code or any REST client, or give it to your agents as a tool, served over the [MCP server](../api-reference/mcp-server.md). Integrations plug into the agent frameworks and workflow tools you already use, such as Claude, OpenAI, LangChain, CrewAI, Mastra, the Vercel AI SDK, n8n, Make and Zapier.
+5. **Supergood maintains the API as it runs.** Because each integration is already instrumented, Supergood analyzes its runs as they happen, identifies [issues](maintaining-integrations.md#issue-triage) that arise and pushes fixes for them. Every run, issue and fix is auditable in the Supergood Dashboard or over MCP.
+
+### Why is Supergood faster and more reliable than browser automation or RPA?
+
+For recurring work behind a login, browser automation, computer-use agents and UI-based RPA can require navigating the portal on every run. Once deployed, a generated API reads and writes in real time at the network layer without a browser or an LLM in the production call. This keeps latency low for high-volume or high-value tasks. Supergood uses LLMs to maintain the integration code as the portal changes.
+
+Supergood's agents work out the network calls behind each action in a platform, piece them together in the right order, and apply authentication and MFA, so each action becomes a fully documented and automatically maintained API.
+
+### How are integrations maintained?
+
+Supergood started as an observability platform for third-party APIs, so every generated integration is fully instrumented, monitored and maintained by default. Automated maintenance was built as a feature from inception. When a platform changes, the Supergood platform is designed to catch and identify the change and push updates to the APIs automatically.
+
+### When should I use Supergood?
+
+Use Supergood to build APIs for systems lacking APIs like:
+
+- enterprise cloud applications (the portals and systems your team signs in to)
+- [desktop applications](desktop-apps.md)
+- some mobile applications
+
+Examples include:
+
+- EHRs and practice management systems
+- insurance and payer portals
+- legacy ERPs
+- property management systems
+- loan origination systems
+- business banking accounts
+- vertical CRMs
+- freight carrier and logistics portals
+- supplier and platform portals
+- utility portals
+- government websites
+
+Supergood is not intended for use in consumer applications like Facebook or Instagram.
+
+## MCP Quickstart
+
+This guide walks you through connecting an AI client to Supergood over MCP, then using it to record, build, test, deploy and run an integration.
+
+If you'd rather work in the UI, the Supergood Dashboard, see [UI Quickstart](#ui-quickstart). To call integrations from your own code, see [your integrations' API reference](https://dashboard.supergood.ai/docs/api) in the Supergood Dashboard.
+
+### How do I connect my agent to Supergood?
+
+Add the Supergood MCP server to your AI client. If your client supports OAuth, the server URL is all you need:
+
+MCP server URL: https://mcp.supergood.ai/mcp
+
+**Claude**
+
+**Step 1: Add a custom connector**
+
+Open [**Customize > Connectors**](https://claude.ai/customize/connectors), select **Add**, then **Add custom connector**. On Team and Enterprise plans, an Owner adds it in [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors), and members then connect it from their own list.
+
+**Step 2: Enter the server URL**
+
+Use `https://mcp.supergood.ai/mcp`.
+
+**Step 3: Connect and enable tools**
+
+Complete the Supergood sign-in and approval, then enable the Supergood tools you want Claude to use.
+
+**Claude Code**
+
+Add the server from the command line:
+
+```bash
+claude mcp add --transport http supergood https://mcp.supergood.ai/mcp
+```
+
+Then run `/mcp` in Claude Code, select the `supergood` server, and choose the option to authenticate. Claude Code opens the approval page in your browser.
+
+**Cursor**
+
+Add the server to `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "supergood": {
+      "url": "https://mcp.supergood.ai/mcp"
+    }
+  }
+}
+```
+
+Cursor asks you to sign in the first time it connects. You can also start the sign-in from its MCP server list.
+
+**Codex**
+
+Add the server, then sign in:
+
+```bash
+codex mcp add supergood --url https://mcp.supergood.ai/mcp
+codex mcp login supergood
+```
+
+`codex mcp login` opens the Supergood approval page in your browser. To give `run_integration` time to finish a synchronous run, set `tool_timeout_sec = 310` under `[mcp_servers.supergood]` in `~/.codex/config.toml`. To connect with a Basic Auth Token instead, see [MCP server](../api-reference/mcp-server.md).
+
+Your client then opens a Supergood page in your browser. Sign in with your dashboard account, choose your organization, and approve the connection.
+
+To connect with a key instead of OAuth, see [MCP server](../api-reference/mcp-server.md).
+
+### How does my agent create a service account?
+
+Your agent can create the service account for you, so there's no need to open the dashboard. You do need to be an admin of your Supergood organization, which means **Admin** is turned on for you in [**Settings > Users**](https://dashboard.supergood.ai/settings?tab=users). If it isn't, ask another admin in your organization to turn it on.
+
+Ask your agent to create a service account. The tools for it are on the admin MCP server, `https://mcp.supergood.ai/mcp/admin`, which only organization admins can connect. Add it to your client the same way you added the first server, as its own connection with its own sign-in. The organization server can help: its `list_mcp_servers` tool gives your agent the admin server's URL and the command or link to add it.
+
+Your agent then uses two tools:
+
+1. `list_integration_projects` to find the platform.
+2. `create_service_account` with the email or username and the password that Supergood should sign in with. To receive text-message codes, it sets `phoneNumber` to `true`, which buys a Supergood phone number. For an authenticator app, it passes a `totpCode`.
+
+Create the service account first, before the user exists on the platform. Then create or invite that user on the platform with the same email address, password and phone number, and give it permission to do what your integration needs.
+
+To do this from your own code, see [Create a service account](../api-reference/service-accounts.md#create-a-service-account) in the API reference. For the full provisioning order, managed email domains and phone numbers, TOTP secrets, permissions and message forwarding, see [Service Accounts](platform-authentication.md#service-accounts).
+
+### How do I record the task?
+
+You record the task in a hosted browser, using the [Antibrowser](antibrowser.md). When you're ready to record, tell your agent. The session tools are on the Antibrowser MCP server, `https://mcp.supergood.ai/mcp/browser`. Add it to your client as its own connection, or ask your agent: `list_mcp_servers` gives the URL and the command or link to add it.
+
+1. Your agent starts a session with `session_start`, with `network_capture` set to `full` so that the recording keeps every request and its body.
+2. Your agent signs in to the platform and does the task in the browser. If you'd like to do part of it yourself, ask the agent for a live link and take over.
+3. Your agent ends the session with `session_stop`.
+4. Open the session in the Supergood Dashboard, under [**Antibrowser Sessions**](https://dashboard.supergood.ai/antibrowser-sessions), and select **Generate from recording**. Choose the platform, then choose whether the recording is **Actions to build into endpoints** or **Signing in**. This saves the session to the platform as a recording. It's the only step in this guide that you do in the dashboard, because there is no MCP tool for it.
+
+For the full list of session tools, see [Antibrowser MCP server](../api-reference/antibrowser-mcp.md).
+
+### How do I build the integration?
+
+Ask your agent to build an integration from the recording. This time your agent needs the builder MCP server, `https://mcp.supergood.ai/mcp/build`. Add it the same way, as its own connection. With them, your agent can work in [Project Workspace](https://dashboard.supergood.ai/project-workspace): it can read platforms, drafts and code, write drafts, run tests and deploy.
+
+Your agent uses these tools:
+
+1. `list_projects` to find the platform.
+2. `create_draft` to start a draft.
+3. `send_message` to ask the Project Workspace assistant for a plan based on the recording. The assistant reads recordings and docs, proposes plans and writes code in the draft.
+4. `build_plan` to approve the plan, which tells the assistant to build it.
+
+### How do I test the integration?
+
+Your agent tests the integration with `run_test`. The test runs the integration's code in a sandbox against the real platform, signed in as a test account. It checks the session, signs in if it needs to, then runs the integration. Keep in mind that it sends real requests, so it may create or change records on the platform.
+
+### How do I deploy the integration?
+
+Your agent either asks a person in your organization to review and deploy it, or deploys it itself if your connection is allowed to. There are two ways to deploy:
+
+- With `request_review`, your agent asks a person in your organization to review the draft and deploy it. The tool returns a link for you to send them.
+- With `deploy`, your agent deploys the draft itself, with no person approving it. This only works if your connection was given permission to deploy. Supergood runs an automatic check on the code first, and nothing goes live if the check finds problems.
+
+### How does my agent run the integration?
+
+Once the integration is deployed, your agent runs it with `run_integration`, naming the service account to use. The Supergood MCP server isn't tied to one service account, so your agent says which account to use each time it signs in or runs an integration. It usually goes like this:
+
+1. `list_integrations` to find the integration.
+2. `get_api_spec` to read its request schema, response schema and examples.
+3. `list_service_accounts` to get the `serviceAccount` value to pass.
+4. `get_auth_status` to check the sign-in, then `run_auth` with the auth integration if the account isn't signed in or its session is no longer valid. When `get_auth_status` can't tell (`valid` is `null`), `run_auth` with `check: true` asks the platform without signing in.
+5. `run_integration` with that `serviceAccount` and arguments that match the schema.
+
+`run_integration` checks first that the service account is signed in. If the session is missing or no longer valid, it returns an error and does not sign in for you, so your agent needs to call `run_auth` and run it again.
+
+### How do I monitor the integration?
+
+Your agent reads the integration's logs and its issues through the Supergood MCP server:
+
+- **Logs.** `search_runs` finds runs by integration, status and time. For a failed run, `get_run_explanation` says why it failed and what to do about it, and `get_run_evidence` returns the HTTP calls and browser actions the run left behind.
+- **Issue tracker.** Supergood groups failed production runs into issues, one per cause, and analyses each one. `list_issues` and `get_issue` read the issues along with that analysis.
+
+When an issue comes with a suggested fix or improvement, your agent can act on it. Using the builder tools from earlier, it starts a draft for the issue with `create_draft`, has the fix built, and asks for a review with `request_review`. The draft shows up in [Project Workspace](https://dashboard.supergood.ai/project-workspace) in the Supergood Dashboard, so a person can look it over and deploy it there. The same logs and issues are in the dashboard too, under [**API Logs**](https://dashboard.supergood.ai/integration-runs) and the **Issues** panel.
+
+### What should I read next?
+
+- [MCP server](../api-reference/mcp-server.md) lists every tool and explains how to connect with a key.
+- [Service Accounts](platform-authentication.md#service-accounts) explains how to set up the user on the platform, assign permissions and handle MFA.
+
+## UI Quickstart
+
+This guide walks you through building your first integration in the UI, the [Supergood Dashboard](https://dashboard.supergood.ai). Everything happens in [**Project Workspace**](https://dashboard.supergood.ai/project-workspace), which is the dashboard's home page.
+
+You'll record yourself doing a task on a platform, let the assistant plan and build the integration, then test and deploy it.
+
+If you'd rather work from an AI client, see [MCP Quickstart](#mcp-quickstart).
+
+### 1. Create a platform
+
+Open [**Project Workspace**](https://dashboard.supergood.ai/project-workspace). If this is your organization's first platform, you'll see **Connect your first platform**. Select **Connect your own platform**, or **Take the tutorial** if you'd like to try the steps on a sample platform first. If you already have a platform, select **Create platform** instead.
+
+If someone else will do the recording, choose **Send a setup link** instead. They don't need a Supergood account.
+
+### 2. Sign in once
+
+Use the browser provided on the right-hand side of the screen to authenticate all the way into the platform. When you're in, select **Finish login**.
+
+### 3. Save the account
+
+Next you'll see **Save the account you signed in with**. Supergood fills this in from the sign-in you just did, so check that the details are right and select **Save account**. This becomes the [service account](platform-authentication.md#service-accounts) that Supergood uses on the platform. If the platform already has an account, you won't see this step.
+
+You can also add accounts yourself from the [**Service accounts**](https://dashboard.supergood.ai/project-workspace/service-accounts) tab in [Project Workspace](https://dashboard.supergood.ai/project-workspace), by selecting **New account**. From there you can **Buy a number** to receive text-message codes. To set up an email domain for your accounts, open [**Settings > Service Accounts**](https://dashboard.supergood.ai/settings?tab=serviceAccounts) and select **Purchase a domain** or **Use your own domain**.
+
+### 4. Record the task
+
+1. Describe what the integration does.
+2. Select **Start recording**.
+3. Do the task in the browser. It helps to talk through what you're doing as you go, because the assistant uses your narration when it plans.
+4. Select **Finish recording**.
+
+To record more tasks, select **Record another action**. If someone else knows the task better, select **Ask someone else to record** and send them the link.
+
+### 5. Review the plan and build
+
+When you're done recording, select **Review actions and build**. The assistant comes back with a plan that lists each integration with its **Input** and **Output**.
+
+If the plan looks right, select **Approve and build**. If it doesn't, select **Ask for changes** and say what to fix. Nothing is built until you approve.
+
+### 6. Test it
+
+Open the integration and go to its **Try it** tab. Pick the service account under **Runs as**, fill in the inputs, and select **Run**. You'll see the result under **Response**.
+
+### 7. Deploy
+
+When you're happy with the test, select **Review & deploy**, look over the changed integrations, and select **Deploy**. Some code changes are reviewed by a Supergood engineer before they go live.
+
+### 8. Call it
+
+Once it's deployed, the integration's **Docs** tab has its documentation, and **Full docs** opens it in the [Integration API Reference](https://dashboard.supergood.ai/docs/api), which has the docs for all your integrations. From here you can:
+
+- Call it from your own code, using [your integrations' API reference](https://dashboard.supergood.ai/docs/api) in the Supergood Dashboard.
+- Run it from an AI client, following [MCP Quickstart](#mcp-quickstart).
+
+### 9. Monitor it
+
+Once your integration is running, you can keep an eye on it from two places in the dashboard:
+
+- [**API Logs**](https://dashboard.supergood.ai/integration-runs) lists every run with its status. A failed run has a **Why it failed** card that explains the cause.
+- The **Issues** panel in [Project Workspace](https://dashboard.supergood.ai/project-workspace) is your issue tracker. Supergood groups failed production runs into issues, one per cause, and analyses each one for you.
+
+When Supergood's agent has a fix or an improvement to suggest for an issue, you can send it straight into a draft. Select **Fix in a new draft**, or **Improve in a draft** for a code improvement. From there, test and deploy the draft the same way as in steps 6 and 7.
