@@ -9,6 +9,18 @@ Supergood turns actions behind a login into documented REST APIs and MCP tools. 
 
 [Dashboard](https://dashboard.supergood.ai) · [Signup form](https://supergood.ai/get-api) · [Agent signup guide](auth.md) · [API reference](api-reference/README.md) · [All docs](SUMMARY.md)
 
+## Agent skills
+
+[Agent skills](https://supergood.ai/skills) help you assess a task before connecting. Use `portal-to-api` to identify missing reads or writes and `supergood-mcp` for connection help. The [plugin](https://github.com/supergoodsystems/supergood-plugins) bundles the skills and the MCP configuration. Installing a skill grants no workspace access.
+
+[Browse agent skills](https://supergood.ai/skills) · [Discovery index](https://supergood.ai/.well-known/agent-skills/index.json) · [Plugin and installation](https://github.com/supergoodsystems/supergood-plugins)
+
+Install a single skill without configuring MCP.
+
+```sh
+npx skills add supergoodsystems/supergood-plugins --skill portal-to-api
+```
+
 ## Connect to Supergood with MCP
 
 Already have access? Add `https://mcp.supergood.ai/mcp` to your MCP client. Sign in and approve the OAuth connection. You only need the server URL in clients that support OAuth.
