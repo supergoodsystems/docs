@@ -149,25 +149,28 @@ To do this from your own code, see [Create a service account](../api-reference/s
 
 ### How do I record the task?
 
-You record the task in a hosted browser, using the [Antibrowser](antibrowser.md). When you're ready to record, tell your agent. The session tools are on the Antibrowser MCP server, `https://mcp.supergood.ai/mcp/browser`. Add it to your client as its own connection, or ask your agent: `list_mcp_servers` gives the URL and the command or link to add it.
+Describe the portal task to your agent in plain language. Include the inputs and the result you expect. Supergood needs a recording of the service account signing in for a new login API and a separate recording of each action. Your agent can record, import and describe these through MCP without a manual upload.
 
-1. Your agent starts a session with `session_start`, with `network_capture` set to `full` so that the recording keeps every request and its body.
-2. Your agent signs in to the platform and does the task in the browser. If you'd like to do part of it yourself, ask the agent for a live link and take over.
-3. Your agent ends the session with `session_stop`.
-4. Open the session in the Supergood Dashboard, under [**Antibrowser Sessions**](https://dashboard.supergood.ai/antibrowser-sessions), and select **Generate from recording**. Choose the platform, then choose whether the recording is **Actions to build into endpoints** or **Signing in**. This saves the session to the platform as a recording. It's the only step in this guide that you do in the dashboard, because there is no MCP tool for it.
+> “Check which appointments are open for a given location and date. Return the next three openings. Show me what you plan to record before you start.”
+
+The session tools are on the Antibrowser MCP server, `https://mcp.supergood.ai/mcp/browser`. Add it to your client as its own connection, or ask your agent: `list_mcp_servers` gives the URL and the command or link to add it.
+
+1. Confirm the account, task and data that the agent may record. For each session, the agent calls `session_start` with `network_capture: "full"` and `retention: "development"`. This retains request and response bodies, which can contain sensitive information. Use approved test data.
+2. Have the agent capture the sign-in flow, including any MFA or authorization prompts. You can ask for a live link to take over any step. Keep passwords and codes out of chat.
+3. End each session with `session_stop`. Record one action per session. Skip the sign-in recording if a working login API already covers that flow.
 
 For the full list of session tools, see [Antibrowser MCP server](../api-reference/antibrowser-mcp.md).
 
 ### How do I build the integration?
 
-Ask your agent to build an integration from the recording. This time your agent needs the builder MCP server, `https://mcp.supergood.ai/mcp/build`. Add it the same way, as its own connection. With them, your agent can work in [Project Workspace](https://dashboard.supergood.ai/project-workspace): it can read platforms, drafts and code, write drafts, run tests and deploy.
+This time your agent needs the builder MCP server, `https://mcp.supergood.ai/mcp/build`. Add it the same way, as its own connection.
 
-Your agent uses these tools:
+Your agent can work in [Project Workspace](https://dashboard.supergood.ai/project-workspace) directly through MCP.
 
-1. `list_projects` to find the platform.
-2. `create_draft` to start a draft.
-3. `send_message` to ask the Project Workspace assistant for a plan based on the recording. The assistant reads recordings and docs, proposes plans and writes code in the draft.
-4. `build_plan` to approve the plan, which tells the assistant to build it.
+1. Select the platform with `list_projects` and find the completed sessions with `list_sessions`.
+2. Call `import_sessions` with each session key, a descriptive label and the purpose `authentication` for sign-in or `endpoint` for a task. Check `list_recordings` for failed imports and capture issues before continuing.
+3. Once the recordings are ready, start a draft with `create_draft`. Use `send_message` to give the workspace assistant each `recording_ref`, your task description, the inputs and the expected result. Ask for a plan covering login and the actions that reuse that session.
+4. Review the proposed plan. When you approve it, your agent can use `build_plan` to start the build.
 
 ### How do I test the integration?
 
@@ -231,6 +234,8 @@ Next you'll see **Save the account you signed in with**. Supergood fills this in
 You can also add accounts yourself from the [**Service accounts**](https://dashboard.supergood.ai/project-workspace/service-accounts) tab in [Project Workspace](https://dashboard.supergood.ai/project-workspace), by selecting **New account**. From there you can **Buy a number** to receive text-message codes. To set up an email domain for your accounts, open [**Settings > Service Accounts**](https://dashboard.supergood.ai/settings?tab=serviceAccounts) and select **Purchase a domain** or **Use your own domain**.
 
 ### 4. Record the task
+
+You can also ask your agent to [record the task through Supergood MCP](#how-do-i-record-the-task). With your approval, it can capture sign-in and each action separately, import the recordings and send your task description to the builder.
 
 1. Describe what the integration does.
 2. Select **Start recording**.
