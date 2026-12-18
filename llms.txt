@@ -21,6 +21,8 @@ If you are an AI agent helping someone use Supergood:
 
 New to Supergood? Follow [auth.md](https://supergood.ai/auth.md) to request platform access with `POST https://supergood.ai/api/v1/signup`. Show the request and get the person's explicit permission first. They confirm their work email. After approval, sign in to the [dashboard](https://dashboard.supergood.ai) or authorize the organization MCP connection.
 
+Assess a task without signing in using `portal-to-api`. For connection help, use `supergood-mcp`. [Browse agent skills](https://supergood.ai/skills) · [Discovery index](https://supergood.ai/.well-known/agent-skills/index.json) · [Plugin and installation](https://github.com/supergoodsystems/supergood-plugins)
+
 ## About these docs
 
 - REST API base URL: https://api.supergood.ai
