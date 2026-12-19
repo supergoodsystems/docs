@@ -21,7 +21,7 @@ If you are an AI agent helping someone use Supergood:
 
 New to Supergood? Follow [auth.md](https://supergood.ai/auth.md) to request platform access with `POST https://supergood.ai/api/v1/signup`. Show the request and get the person's explicit permission first. They confirm their work email. After approval, sign in to the [dashboard](https://dashboard.supergood.ai) or authorize the organization MCP connection.
 
-Assess a task without signing in using `portal-to-api`. For connection help, use `supergood-mcp`. Run `npx skills add supergood.ai` to install skills. Add `--skill portal-to-api` to install only that skill. [Browse agent skills](https://supergood.ai/skills) · [Discovery index](https://supergood.ai/.well-known/agent-skills/index.json) · [Plugin and installation](https://github.com/supergoodsystems/supergood-plugins)
+Assess a task without signing in using `portal-to-api`. For connection help, use `supergood-mcp`. In an agent session, `npx skills add supergood.ai` can install the entire catalog without prompting. Add `--skill portal-to-api` to install only that skill. Installing a skill grants no workspace access. [Browse agent skills](https://supergood.ai/skills) · [Discovery index](https://supergood.ai/.well-known/agent-skills/index.json) · [Plugin and installation](https://github.com/supergoodsystems/supergood-plugins)
 
 ## About these docs
 

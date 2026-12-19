@@ -8,7 +8,7 @@ The Supergood MCP server exposes integrations as tools over Streamable HTTP. An 
 
 New to Supergood? [Request access or apply through an agent](../auth.md). After approval, add `https://mcp.supergood.ai/mcp` to an OAuth-capable client, then sign in and approve the connection.
 
-[Agent skills](https://supergood.ai/skills) help you assess a task before connecting. Run `npx skills add supergood.ai` to install skills. Add `--skill portal-to-api` to install only that skill. Use `portal-to-api` to identify missing reads or writes and `supergood-mcp` for connection help. The [plugin](https://github.com/supergoodsystems/supergood-plugins) bundles the skills and the MCP configuration. Installing a skill grants no workspace access.
+[Agent skills](https://supergood.ai/skills) help you assess a task before connecting. In an agent session, `npx skills add supergood.ai` can install the entire catalog without prompting. Add `--skill portal-to-api` to install only that skill. Installing a skill grants no workspace access. Use `portal-to-api` to identify missing reads or writes and `supergood-mcp` for connection help. The [plugin](https://github.com/supergoodsystems/supergood-plugins) bundles the skills and the MCP configuration.
 
 ## Connect a client
 
