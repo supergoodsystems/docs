@@ -43,7 +43,7 @@ Only request actions the person is authorized to automate. Never ask for service
 
 For [Windows desktop applications](https://dashboard.supergood.ai/guides/desktop-apps.md), including those running on an internal server, mention the desktop app in the request. The Supergood team enables desktop deployments on a setup call.
 
-Optional [agent skills](https://supergood.ai/skills) can help at each step. To install one skill, use `npx skills add supergood.ai --skill <name>`. Use [portal-to-api](https://supergood.ai/.well-known/agent-skills/portal-to-api/SKILL.md) to assess a task without signing up, [request-access](https://supergood.ai/.well-known/agent-skills/request-access/SKILL.md) when the person asks to apply, and [supergood-mcp](https://supergood.ai/.well-known/agent-skills/supergood-mcp/SKILL.md) to connect after approval. A skill never grants permission to submit a request or connect an account.
+Optional [agent skills](https://supergood.ai/skills) can help before and after signup. Use [portal-to-api](https://supergood.ai/.well-known/agent-skills/portal-to-api/SKILL.md) to assess a task and [supergood-mcp](https://supergood.ai/.well-known/agent-skills/supergood-mcp/SKILL.md) to connect after approval. To install one skill, use `npx skills add supergood.ai --skill <name>`. To apply, use the steps below or the [signup form](https://supergood.ai/get-api). No skill installation is required. A skill never grants permission to submit a request or connect an account.
 
 ## 1. Choose the right action
 

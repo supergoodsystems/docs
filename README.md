@@ -15,7 +15,7 @@ Supergood turns actions behind a login into documented REST APIs and MCP tools. 
 
 [Browse agent skills](https://supergood.ai/skills) · [Discovery index](https://supergood.ai/.well-known/agent-skills/index.json) · [Plugin and installation](https://github.com/supergoodsystems/supergood-plugins)
 
-Run the installer from your project. In an agent session, this command can install all 16 skills without prompting. It doesn’t configure MCP.
+Run the installer from your project. In an agent session, this command can install all 15 skills without prompting. It doesn’t configure MCP.
 
 ```sh
 npx skills add supergood.ai
