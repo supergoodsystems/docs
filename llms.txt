@@ -6,6 +6,7 @@
 
 If you are an AI agent helping someone use Supergood:
 
+- To check a vendor's official API before signing in, use the [API Report Card](https://supergood.ai/api-report-card/api). Search with `GET https://supergood.ai/api/v1/platforms/search?q=ClickUp`, then fetch `GET https://supergood.ai/api/v1/platforms/{id}` using the matching result's ID. Send only public names or domains and no credentials. After signing in to MCP, call `get_docs_page` with `{"slug":"api-report-card"}` for examples. This lookup is optional for signup.
 - Connect the Supergood MCP server, https://mcp.supergood.ai/mcp, to work with their organization. It is the one server to start with. Connect with the URL alone and no Authorization header: the client opens a Supergood sign-in page, and the user approves the connection there. Ask for an API key only when the client cannot sign in with OAuth (https://dashboard.supergood.ai/api-reference/mcp-server.md shows Basic auth). The MCP endpoint is https://mcp.supergood.ai/mcp; https://mcp.supergood.ai itself is a page that lists the servers.
   - Claude Code: run `claude mcp add --transport http supergood https://mcp.supergood.ai/mcp`, then ask the user to run `/mcp` and sign in to `supergood`.
   - Codex: run `codex mcp add supergood --url https://mcp.supergood.ai/mcp`. It opens the sign-in.
@@ -66,6 +67,7 @@ Each server is a separate connection. MCP clients that support OAuth connect wit
 ## API reference: Get started
 
 - [API keys and credentials](https://dashboard.supergood.ai/api-reference/credentials.md): Which credential each endpoint takes, how long it lasts, and how to rotate or revoke it.
+- [API Report Card](https://supergood.ai/api-report-card/api.md) · Search for a vendor's official API, check supported operations and MCP availability, and request research without an API key.
 - [Endpoints and URLs](https://dashboard.supergood.ai/api-reference/endpoints-and-urls.md): How the URL of each integration you generate is built: your own platform, category and integration names, then an action Supergood defines.
 - [Errors and rate limits](https://dashboard.supergood.ai/api-reference/errors-and-rate-limits.md): Interpret platform failures, integration-specific errors, and request limits.
 

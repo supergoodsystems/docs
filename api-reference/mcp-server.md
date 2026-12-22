@@ -6,6 +6,8 @@ Source: https://dashboard.supergood.ai/api-reference/mcp-server
 
 The Supergood MCP server exposes integrations as tools over Streamable HTTP. An MCP client can discover available integrations, read their request and response schemas, run them, and inspect recent runs.
 
+**Checking a vendor's API first?** The [API Report Card](api-report-card.md) lets you search by name or domain and fetch a card as JSON without a key. After signing in to MCP, call `get_docs_page` with `{"slug":"api-report-card"}` for the HTTP calls and examples.
+
 New to Supergood? [Request access or apply through an agent](../auth.md). After approval, add `https://mcp.supergood.ai/mcp` to an OAuth-capable client, then sign in and approve the connection.
 
 [Agent skills](https://supergood.ai/skills) help you assess a task before connecting. In an agent session, `npx skills add supergood.ai` can install the entire catalog without prompting. Add `--skill portal-to-api` to install only that skill. Installing a skill grants no workspace access. Use `portal-to-api` to identify missing reads or writes and `supergood-mcp` for connection help. The [plugin](https://github.com/supergoodsystems/supergood-plugins) bundles the skills and the MCP configuration.

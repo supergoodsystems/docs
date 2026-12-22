@@ -2,6 +2,8 @@
 
 For platform access, use the [Signup API](../auth.md) at `POST https://supergood.ai/api/v1/signup`. To connect an agent after approval, use the [MCP server](mcp-server.md) at `https://mcp.supergood.ai/mcp`.
 
+**Does the vendor already support the action you need?** Check the [API Report Card](api-report-card.md) without a key. Search by product name or domain with `GET https://supergood.ai/api/v1/platforms/search?q=ClickUp`, then fetch `GET https://supergood.ai/api/v1/platforms/{id}` using the matching ID.
+
 The operations below use `https://api.supergood.ai`. Check [credentials](credentials.md), [endpoint URLs](endpoints-and-urls.md) and [errors and rate limits](errors-and-rate-limits.md) before your first call.
 
 Select an operation for examples in this repository. The method and path link to that endpoint in the [hosted reference](https://dashboard.supergood.ai/api-reference/credentials).

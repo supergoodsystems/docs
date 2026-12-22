@@ -10,6 +10,8 @@ Supergood turns actions behind a login into fully documented APIs and MCP tools 
 
 Use Supergood when the official API is missing or lacks a read or write you need. Each endpoint performs one operation. Developers can call it directly, agents can use it as a tool and operators can use it as a node in an existing automation.
 
+**Does the vendor already have an API?** [Search the API Report Card](../api-reference/api-report-card.md) by product name or domain and check the operations you need. The lookup is public and requires no API key.
+
 ### Request access to Supergood
 
 **New to Supergood?** [Request access](https://supergood.ai/get-api) or have your agent follow our [signup guide](../auth.md).

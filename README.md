@@ -6,6 +6,7 @@ Supergood turns actions behind a login into documented REST APIs and MCP tools. 
 | --- | --- |
 | **[MCP server](#connect-to-supergood-with-mcp)** · Connect an agent to your organization | `https://mcp.supergood.ai/mcp` |
 | **[Signup API](#request-access-with-the-signup-api)** · Request platform access for a person | `POST https://supergood.ai/api/v1/signup` |
+| **[API Report Card](api-reference/api-report-card.md)** · Check a vendor's API and MCP support without a key | `GET https://supergood.ai/api/v1/platforms/search?q=ClickUp`<br>`GET https://supergood.ai/api/v1/platforms/{id}` |
 
 [Dashboard](https://dashboard.supergood.ai) · [Signup form](https://supergood.ai/get-api) · [Agent signup guide](auth.md) · [API reference](api-reference/README.md) · [All docs](SUMMARY.md)
 
