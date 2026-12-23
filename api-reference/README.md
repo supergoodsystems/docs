@@ -1,6 +1,8 @@
 # API reference
 
-For platform access, use the [Signup API](../auth.md) at `POST https://supergood.ai/api/v1/signup`. To connect an agent after approval, use the [MCP server](mcp-server.md) at `https://mcp.supergood.ai/mcp`.
+Connect to the [MCP server](mcp-server.md#public-api-report-card) at `https://mcp.supergood.ai/mcp` without an account or credentials. Try `check_api_coverage` with `{"platform":"ClickUp"}`. Sign in for workspace data and integrations.
+
+To apply for a new workspace, use [`request_supergood_access`](mcp-server.md#request-access-through-mcp) or the [Signup API](../auth.md) at `POST https://supergood.ai/api/v1/signup`. Submit once, with explicit permission to send the application and verification email.
 
 **Does the vendor already support the action you need?** Check the [API Report Card](api-report-card.md) without a key. Search by product name or domain with `GET https://supergood.ai/api/v1/platforms/search?q=ClickUp`, then fetch `GET https://supergood.ai/api/v1/platforms/{id}` using the matching ID.
 

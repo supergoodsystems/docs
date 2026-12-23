@@ -4,9 +4,11 @@
 
 Source: https://dashboard.supergood.ai/api-reference/credentials
 
+**Using public MCP tools?** Add [`https://mcp.supergood.ai/mcp`](mcp-server.md#public-api-report-card) without an `Authorization` header. Use `check_api_coverage` to read a Report Card and `request_supergood_access` only with explicit permission to apply. An invalid credential is rejected even for public tools.
+
 **Need access to Supergood?** The [public signup API](https://supergood.ai/api-report-card/api#request-an-api) takes `POST https://supergood.ai/api/v1/signup`. You can apply without a Supergood account or API key. Send no credentials. After approval, sign in to manage your keys.
 
-Supergood has a separate credential for each kind of caller. Start with an API key: it works with the Platform API and the organization MCP server. Use one of the others when you call the endpoint it is made for.
+For workspace access, choose the credential that matches your client. An API key works with the Platform API and the organization MCP server. For interactive MCP clients, use OAuth.
 
 | Credential | Use it with | Where it comes from | How long it lasts |
 | --- | --- | --- | --- |
@@ -115,7 +117,9 @@ Browser API keys start with `sgbk_` and work with the Antibrowser API and its MC
 | Endpoint | Response to a missing, wrong, revoked, or expired credential |
 | --- | --- |
 | Platform API | `401` with `{ "error": "Unauthorized" }` |
-| `/mcp` and `/mcp/sa` | `401` with `{ "error": "Unauthorized" }` and a `WWW-Authenticate` header that starts the OAuth flow |
+| Protected calls on `/mcp` and `/mcp/sa` | Usually `401` with a `WWW-Authenticate` header for OAuth. ChatGPT can receive the challenge in a `list_projects` tool error. See [workspace sign-in](mcp-server.md#optional-workspace-access). |
 | Antibrowser API | `401` with the `unauthenticated` error code |
 
-A `401` does not say which of these happened. Check the credential in the dashboard, then generate or copy a new one. An OAuth client handles a `401` by asking you to approve the connection again.
+If you are signed out and even `tools/list` on `/mcp` requests authentication, check [guest limits](mcp-server.md#limits-and-connection-checks).
+
+For workspace access, a `401` does not say which of these happened. Check the credential in the dashboard, then generate or copy a new one. An OAuth client handles a `401` by asking you to approve the connection again.

@@ -10,16 +10,16 @@ Supergood turns actions behind a login into fully documented APIs and MCP tools 
 
 Use Supergood when the official API is missing or lacks a read or write you need. Each endpoint performs one operation. Developers can call it directly, agents can use it as a tool and operators can use it as a node in an existing automation.
 
-**Does the vendor already have an API?** [Search the API Report Card](../api-reference/api-report-card.md) by product name or domain and check the operations you need. The lookup is public and requires no API key.
+**Does the vendor already have an API?** [Search the API Report Card](../api-reference/api-report-card.md) by product name or domain and check the operations you need. Or ask your agent to call [`check_api_coverage`](../api-reference/mcp-server.md#public-api-report-card) with `{"platform":"ClickUp"}`. Both lookups work without an account or key.
 
 ### Request access to Supergood
 
 **New to Supergood?** [Request access](https://supergood.ai/get-api) or have your agent follow our [signup guide](../auth.md).
 
-**Already have access?** Open the [dashboard](https://dashboard.supergood.ai) or [connect your agent through MCP](https://mcp.supergood.ai/llms.txt).
+**Already have access?** Open the [dashboard](https://dashboard.supergood.ai) or [sign in for MCP workspace tools](../api-reference/mcp-server.md#optional-workspace-access).
 
 - **Apply yourself.** Enter your work email, name the application or portal and describe the actions you need. For example, read approved orders from Oracle JDE and write shipment tracking numbers back to those orders.
-- **Apply through an agent.** Review the details and give explicit permission before your agent submits them. You can skip the API Report Card, even if your application is unlisted.
+- **Apply through an agent.** Review every field and explicitly approve the application and verification email before the agent calls [`request_supergood_access`](../api-reference/mcp-server.md#request-access-through-mcp). Use one signup channel only. You can skip the API Report Card, even if your application is unlisted.
 
 Confirm your work email yourself so Supergood can review the request. A receipt confirms submission only. After approval, sign in and choose the MCP or UI quick start below. Never share a verification link, password or MFA code with an agent.
 
@@ -69,15 +69,15 @@ Supergood is not intended for use in consumer applications like Facebook or Inst
 
 ## MCP Quickstart
 
-This guide walks you through connecting an AI client to Supergood over MCP, then using it to record, build, test, deploy and run an integration.
+Start by checking public API coverage. To record, build, test, deploy or run an integration, sign in to your workspace.
 
 If you'd rather work in the UI, the Supergood Dashboard, see [UI Quickstart](#ui-quickstart). To call integrations from your own code, see [your integrations' API reference](https://dashboard.supergood.ai/docs/api) in the Supergood Dashboard.
 
 ### How do I connect my agent to Supergood?
 
-Add the Supergood MCP server to your AI client. If your client supports OAuth, the server URL is all you need:
+Add `https://mcp.supergood.ai/mcp` as a Streamable HTTP server. Leave credentials blank. Ask your agent, “Does ClickUp have an API or MCP server?” It can call `check_api_coverage` immediately. If you already have Supergood installed, use the existing connection.
 
-MCP server URL: https://mcp.supergood.ai/mcp
+For [workspace tools](../api-reference/mcp-server.md#optional-workspace-access), sign in when prompted or use the client’s authentication action. Your client may ask you to approve a server or tool separately.
 
 **Claude**
 
@@ -91,7 +91,7 @@ Use `https://mcp.supergood.ai/mcp`.
 
 **Step 3: Connect and enable tools**
 
-Complete the Supergood sign-in and approval, then enable the Supergood tools you want Claude to use.
+Enable the Supergood tools you want Claude to use. Sign in for workspace access.
 
 **Claude Code**
 
@@ -101,7 +101,7 @@ Add the server from the command line:
 claude mcp add --transport http supergood https://mcp.supergood.ai/mcp
 ```
 
-Then run `/mcp` in Claude Code, select the `supergood` server, and choose the option to authenticate. Claude Code opens the approval page in your browser.
+For workspace tools, run `/mcp` in Claude Code, select `supergood` and authenticate in the browser.
 
 **Cursor**
 
@@ -117,22 +117,22 @@ Add the server to `.cursor/mcp.json`:
 }
 ```
 
-Cursor asks you to sign in the first time it connects. You can also start the sign-in from its MCP server list.
+For workspace tools, start sign-in from Cursor’s MCP server list.
 
 **Codex**
 
-Add the server, then sign in:
+To connect without starting OAuth, add this entry to `~/.codex/config.toml` and start a new session.
 
-```bash
-codex mcp add supergood --url https://mcp.supergood.ai/mcp
-codex mcp login supergood
+```toml
+[mcp_servers.supergood]
+url = "https://mcp.supergood.ai/mcp"
 ```
 
-`codex mcp login` opens the Supergood approval page in your browser. To give `run_integration` time to finish a synchronous run, set `tool_timeout_sec = 310` under `[mcp_servers.supergood]` in `~/.codex/config.toml`. To connect with a Basic Auth Token instead, see [MCP server](../api-reference/mcp-server.md).
+For workspace tools, run `codex mcp login supergood`. For long integration runs, set `tool_timeout_sec = 310` in the same section.
 
-Your client then opens a Supergood page in your browser. Sign in with your dashboard account, choose your organization, and approve the connection.
+**Continue with workspace access**
 
-To connect with a key instead of OAuth, see [MCP server](../api-reference/mcp-server.md).
+For the remaining steps, sign in with your dashboard account, choose your organization, review the permissions and approve the connection. Refresh your client’s tool list. For key-based setup, see [Connect with a key](../api-reference/mcp-server.md#connect-with-a-key).
 
 ### How does my agent create a service account?
 
