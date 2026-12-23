@@ -17,6 +17,7 @@
 
 * [Endpoint index](api-reference/README.md)
 * [API keys and credentials](api-reference/credentials.md)
+* [API Report Card](api-reference/api-report-card.md)
 * [Endpoints and URLs](api-reference/endpoints-and-urls.md)
 * [Errors and rate limits](api-reference/errors-and-rate-limits.md)
 * [Service accounts](api-reference/service-accounts.md)

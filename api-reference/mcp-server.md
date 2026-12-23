@@ -1,41 +1,104 @@
 # MCP server
 
-> Connect an MCP client to discover, authenticate, run, and inspect integrations.
+> Check API coverage and request access without an account. Sign in to work with your organization’s integrations.
 
 Source: https://dashboard.supergood.ai/api-reference/mcp-server
 
-The Supergood MCP server exposes integrations as tools over Streamable HTTP. An MCP client can discover available integrations, read their request and response schemas, run them, and inspect recent runs.
-
-New to Supergood? [Request access or apply through an agent](../auth.md). After approval, add `https://mcp.supergood.ai/mcp` to an OAuth-capable client, then sign in and approve the connection.
+| What you want to do | Tool | What you need |
+| --- | --- | --- |
+| [Check a vendor’s API](#public-api-report-card) | `check_api_coverage` | A public product name |
+| [Apply for Supergood access](#request-access-through-mcp) | `request_supergood_access` | Explicit permission to send the application and verification email |
+| [Work with your organization](#optional-workspace-access) | `list_projects`, `list_integrations`, `search_docs` and other workspace tools | Sign-in or an authorized key |
 
 [Agent skills](https://supergood.ai/skills) help you assess a task before connecting. In an agent session, `npx skills add supergood.ai` can install the entire catalog without prompting. Add `--skill portal-to-api` to install only that skill. Installing a skill grants no workspace access. Use `portal-to-api` to identify missing reads or writes and `supergood-mcp` for connection help. The [plugin](https://github.com/supergoodsystems/supergood-plugins) bundles the skills and the MCP configuration.
 
-## Connect a client
+## Public API Report Card
 
-An MCP client that supports OAuth can connect to Supergood with only the server URL. The client opens a browser window, you sign in to the Supergood dashboard and approve the connection, and the client receives its own token. You do not create or copy a key.
+Add `https://mcp.supergood.ai/mcp` as a Streamable HTTP server with no `Authorization` header. If it’s already installed, use the existing connection. No Supergood account, key or approval is required. Your client may still ask you to confirm a server or tool.
 
-MCP server URL: https://mcp.supergood.ai/mcp
+Try asking “Does ClickUp have an API or an MCP server?” The same `check_api_coverage` tool works before and after sign-in.
 
-Start with `https://mcp.supergood.ai/mcp`. Add it to [Cursor](https://dashboard.supergood.ai/api-reference/mcp-server#connect-a-client) or [VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522supergood%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.supergood.ai%252Fmcp%2522%257D) with one click, or run one of these:
+For **Claude Code**, run this command in your project directory.
 
 ```bash
 claude mcp add --transport http supergood https://mcp.supergood.ai/mcp
-codex mcp add supergood --url https://mcp.supergood.ai/mcp
 ```
 
-In Claude and ChatGPT, add the URL as a custom connector. The client opens the Supergood sign-in, so there is no key to copy. [Connect an MCP Client with OAuth](#connect-a-client) has the links for every server and the steps for each client.
+For **Codex**, add this entry to `~/.codex/config.toml` and start a new session. The `codex mcp add` command can start OAuth automatically. With this entry, the Report Card works even when Codex shows **Not logged in**.
 
-For Cursor, open the linked setup page and click Cursor in the row for your server. The VS Code links open the installer directly. The client then opens the Supergood sign-in when it first connects. In the dashboard, **Settings > Connect an AI Agent** shows the same links for the servers your organization can use.
+```toml
+[mcp_servers.supergood]
+url = "https://mcp.supergood.ai/mcp"
+```
+
+For other clients, see [Connect a client](#connect-a-client). Leave optional credentials blank for public lookups.
+
+Call `check_api_coverage` with `{"platform":"ClickUp"}` and [read the result](#report-card-results). This lookup searches Supergood's public directory without contacting the vendor or accessing your account. Leave out credentials, URLs, private domains, account data and task details.
+
+If the user names a public product and asks about its API or MCP support, you may send just that name without asking again. Respect any limits on sharing. If you inferred the product, ask before sharing its name.
+
+## Request access through MCP
+
+Apply on the same `/mcp` connection without a Supergood account or a Report Card lookup. If you already have access, [sign in](#connect-a-client) instead. A missing API operation or a sign-in error is never permission to apply.
+
+Try asking your agent, “I want to request Supergood access to download monthly invoices from Acme Energy. Show me the application before sending it.”
+
+1. Collect the applicant’s `work_email` and a `use_case` naming the portal and the reads or writes they need (10 to 2,000 characters). Leave out credentials, verification codes, customer records and chat history.
+2. Show all fields. Include the required agent `client` and optional `model`. Use `unknown` when unavailable. Include `platform` only for a known Report Card slug. Supergood records the caller as an agent and the source as `mcp`.
+3. Explain that Supergood will send a verification email and review the application. Wait for explicit permission. Then call `request_supergood_access` once with `on_behalf_confirmed: true` and a fresh random UUID v4 as `idempotency_key`. Read-only connections cannot submit applications.
+4. Use a single channel for the application. Never repeat an MCP submission through the signup API. On `received`, save the `application_id` and stop. The applicant opens the email themselves. Never ask for the link or code. The receipt grants no credentials or workspace access.
+
+Signup has a separate limit of five attempts per incoming IP every 15 minutes by default. Clients sharing an IP can also reach the [signup API limits](https://supergood.ai/api-report-card/api#request-an-api). For `rate_limited`, wait `retry_after` seconds. For HTTP 429, follow `Retry-After`. On `unconfirmed`, check for the email first. For an identical retry, reuse every field and the key. On `conflict` or `invalid_request`, check the original request and get approval for any changes before using a fresh key.
+
+For clients without MCP, the [signup guide](../auth.md) covers the web form and the public API.
+
+## Report Card results
+
+For `check_api_coverage`, the [API Report Card](api-report-card.md) describes the vendor’s official API, MCP support and documented operations.
+
+Read `status` in `structuredContent`. Every lookup result includes `guidance` and a link to the REST guide in `api_reference`.
+
+| Status | What to do |
+| --- | --- |
+| `found` | Open `api_url` for JSON or `source` for the readable card. Check `operations.can` and `operations.cannot`. If `operations` is null or the action is absent, coverage is unknown. A null `vendor_mcp` means MCP support is unknown. This includes a vendor MCP rating of `NONE` with no MCP verification date. |
+| `clarify` | Ask the user to choose from `candidates`, even if there is only one. Keep `platform` unchanged and pass the confirmed entry’s `id` as `candidate_id`. |
+| `unknown` | No assessment matched. Check the vendor's documentation before drawing conclusions. |
+| `rate_limited` | Wait `retry_after` seconds. If the connection itself returns HTTP 429, follow its `Retry-After` header. |
+| `inconclusive` | The lookup failed or returned no usable records. API availability remains unknown. |
+
+The last two statuses set `isError`. Cards may be cached for up to five minutes. A vendor's API grade does not establish Supergood integration availability.
+
+For example, if a search for `Monday.com` returns Monday Sales CRM and the user confirms that product, retry with `{"platform":"Monday.com","candidate_id":"monday-sales-crm"}`. The ID must match a result for the original search.
+
+See [guest quotas](#limits-and-connection-checks) if your client asks you to sign in during discovery.
+
+### Optional workspace access
+
+Call `list_projects` only if you need workspace data. It starts sign-in and returns no projects until you authorize the connection. A client typically receives a 401 Bearer challenge. ChatGPT can receive the same challenge in a tool error with `mcp/www_authenticate`.
+
+The standard `/mcp` connection can read projects and run integrations. Review the permissions before approving. After approval, refresh the tool list. For the whole organization, call `list_projects` again. If you chose a [service account](#service-account-tools) under **Run as**, call `list_integrations` for that account.
+
+The Report Card stays available on `/mcp` with organization credentials, a service account or a browser API key. A read-only connection keeps the lookup and excludes `request_supergood_access`. The dedicated `/mcp/sa` and `/mcp/browser` endpoints keep their own tool lists.
+
+If you need read-only workspace authorization, skip the `list_projects` sign-in prompt. Use a separate OAuth client registration that requests only `mcp:org:read` on `/mcp`. Reapproving the same client with less access can [limit its existing connections](#approve-a-client-again).
+
+## Connect a client
+
+Use the same URL for public tools and workspace access. Your client can show **Connected** while you’re signed out.
+
+For workspace tools, choose OAuth. If there’s no sign-in prompt, use your client’s **Authenticate** action or ask your agent to call `list_projects`. After approval, refresh the tools. Use `list_integrations` if you chose a service account under **Run as**.
+
+For Cursor, open the linked setup page and select Cursor for your server. The VS Code links open the installer directly.
 
 | Server | URL | Who can connect | Add it |
 | --- | --- | --- | --- |
-| Supergood MCP (start here) | `https://mcp.supergood.ai/mcp` | Any member of the organization. | [Cursor](https://dashboard.supergood.ai/api-reference/mcp-server#connect-a-client) · [VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522supergood%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.supergood.ai%252Fmcp%2522%257D) |
+| Supergood MCP (start here) | `https://mcp.supergood.ai/mcp` | Anyone for public tools. Sign in for workspace access. | [Cursor](https://dashboard.supergood.ai/api-reference/mcp-server#connect-a-client) · [VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522supergood%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.supergood.ai%252Fmcp%2522%257D) |
 | Supergood service account MCP | `https://mcp.supergood.ai/mcp/sa` | Any member of the organization. You choose the service account when you sign in. | [Cursor](https://dashboard.supergood.ai/api-reference/mcp-server#connect-a-client) · [VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522supergood-sa%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.supergood.ai%252Fmcp%252Fsa%2522%257D) |
 | Supergood admin MCP | `https://mcp.supergood.ai/mcp/admin` | Organization admins only. | [Cursor](https://dashboard.supergood.ai/api-reference/mcp-server#connect-a-client) · [VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522supergood-admin%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.supergood.ai%252Fmcp%252Fadmin%2522%257D) |
 | Supergood Antibrowser MCP | `https://mcp.supergood.ai/mcp/browser` | Any member of the organization. | [Cursor](https://dashboard.supergood.ai/api-reference/mcp-server#connect-a-client) · [VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522supergood-browser%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.supergood.ai%252Fmcp%252Fbrowser%2522%257D) |
 | Supergood builder MCP | `https://mcp.supergood.ai/mcp/build` | Any member of the organization. Deploying without review also needs the build:deploy scope. | [Cursor](https://dashboard.supergood.ai/api-reference/mcp-server#connect-a-client) · [VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522supergood-build%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.supergood.ai%252Fmcp%252Fbuild%2522%257D) |
 
-Claude Code adds a server with these commands. Then run `/mcp` in Claude Code and choose the server to sign in:
+In Claude Code, run just the command for the server you need. For workspace access, open `/mcp` and choose the server to sign in.
 
 ```bash
 claude mcp add --transport http supergood https://mcp.supergood.ai/mcp
@@ -45,7 +108,7 @@ claude mcp add --transport http supergood-browser https://mcp.supergood.ai/mcp/b
 claude mcp add --transport http supergood-build https://mcp.supergood.ai/mcp/build
 ```
 
-Codex adds a server with these commands and opens the sign-in itself. `codex mcp login <name>` signs in again later:
+For signed-in access in Codex, run only the matching command. For public tools alone, use the [configuration above](#public-api-report-card) to avoid starting OAuth.
 
 ```bash
 codex mcp add supergood --url https://mcp.supergood.ai/mcp
@@ -73,7 +136,7 @@ Use `https://mcp.supergood.ai/mcp` or `https://mcp.supergood.ai/mcp/sa`.
 
 **Step 3: Connect and enable tools**
 
-Complete the Supergood sign-in and approval, then enable the Supergood tools you want Claude to use.
+Enable the Supergood tools you want Claude to use. Complete sign-in for workspace access.
 
 On `/mcp/sa` you can instead skip the approval page with a pre-issued service-account key. Open the connector's advanced OAuth settings and enter the Client ID and Client Secret from the Supergood MCP key dialog.
 
@@ -81,7 +144,9 @@ See Anthropic's [remote connector setup](https://support.anthropic.com/en/articl
 
 **ChatGPT**
 
-**ChatGPT on the web** adds Supergood as a custom MCP server:
+**ChatGPT desktop** shares its MCP settings with Codex on the same machine. Open **Settings > MCP servers** and check for Supergood first. If needed, choose **Add server**, name it `supergood`, select **Streamable HTTP**, enter `https://mcp.supergood.ai/mcp`, save and select **Restart**. Check the connection with `/mcp` in a local chat. Use **Authenticate** for workspace access.
+
+**ChatGPT on the web** can use a custom MCP server. For a workspace connection, follow these steps.
 
 **Step 1: Add the server**
 
@@ -93,11 +158,9 @@ Choose OAuth for authentication, review the warning, select **I understand and w
 
 **Step 3: Install and connect**
 
-Install the plugin and connect it. ChatGPT opens the Supergood approval page.
+Install the plugin and connect it. Approve the Supergood sign-in when prompted for workspace access.
 
 In a new chat, type `@` and select Supergood. If **Add custom MCP server** is missing, your plan or your workspace's settings don't allow custom MCP servers; ask your workspace admin.
-
-The ChatGPT desktop app shares its MCP servers with Codex: see the Codex tab. To learn more, see OpenAI's [MCP documentation](https://learn.chatgpt.com/docs/extend/mcp).
 
 **Claude Code**
 
@@ -107,20 +170,11 @@ Add the server without a header:
 claude mcp add --transport http supergood https://mcp.supergood.ai/mcp
 ```
 
-Then run `/mcp` in Claude Code, select the `supergood` server, and choose the option to authenticate. Claude Code opens the approval page in your browser.
+Try `check_api_coverage` while signed out. For workspace tools, run `/mcp`, select `supergood` and authenticate in the browser.
 
 **Codex**
 
-Add the server, then sign in:
-
-```bash
-codex mcp add supergood --url https://mcp.supergood.ai/mcp
-codex mcp login supergood
-```
-
-`codex mcp login` opens the Supergood approval page in your browser. You don't need a key when you sign in this way. On a machine without a browser, add `--no-browser`, open the URL it prints, and paste the full redirect URL back into the terminal.
-
-Then give Supergood's tools time to answer. `run_integration` waits about two minutes for a run to finish before it answers with the run's id to follow, and a sign-in with `run_auth` can take longer. In `~/.codex/config.toml`:
+Add the following entry to `~/.codex/config.toml` and start a new session. For workspace access, run `codex mcp login supergood`. The longer timeout gives integration runs time to return a run ID.
 
 ```toml
 [mcp_servers.supergood]
@@ -128,7 +182,7 @@ url = "https://mcp.supergood.ai/mcp"
 tool_timeout_sec = 310
 ```
 
-The ChatGPT desktop app, the Codex CLI and the Codex IDE extension share this configuration, so after you sign in you can switch between them without setting Supergood up again. In the desktop app or the IDE extension, open **MCP servers** to see it; in the Codex CLI, run `/mcp`. See the [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp).
+Check the connection with `/mcp` in Codex or the **MCP servers** panel in the IDE extension. See the [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp).
 
 **Cursor**
 
@@ -157,9 +211,11 @@ VS Code reads `.vscode/mcp.json`:
 }
 ```
 
-Each client starts the sign-in when it first connects, or from its MCP server list.
+For workspace access, sign in when prompted or open the MCP server list and authenticate.
 
 ### Approve the connection
+
+Only workspace access needs this approval. You can skip these steps for the two [public tools](#public-api-report-card).
 
 **Step 1: Start the sign-in**
 
@@ -211,7 +267,7 @@ Select **Disconnect** to end one. Every token from that approval stops working o
 
 ## Connect with a key
 
-A client that can only send fixed headers uses Basic authentication with a key from the dashboard.
+Clients that only support fixed headers can use a Basic key from the dashboard for workspace access. For public calls, omit the header entirely. An invalid or expired credential is rejected.
 
 ### Get a key
 
@@ -247,10 +303,11 @@ Use the complete value, including the word `Basic`. Do not send a service-accoun
 
 The organization endpoint takes the organization's Basic Auth Token from [**Settings > API Keys**](https://dashboard.supergood.ai/settings?tab=apiKeys) the same way. Use `https://mcp.supergood.ai/mcp` as the URL and `Basic` followed by that token as the header value. The organization token works only on `/mcp`.
 
-On `https://mcp.supergood.ai/mcp` the credential decides which tools a connection gets:
+On `https://mcp.supergood.ai/mcp`, credentials determine which workspace tools are available alongside the public tools.
 
 | Credential on `/mcp` | Tools |
 | --- | --- |
+| No credential | `check_api_coverage` and, on writable connections, `request_supergood_access`. `list_projects` can prompt for sign-in. |
 | Organization Basic Auth Token, or OAuth | The organization tools. They take the service account as an argument. |
 | Service-account MCP key, as `Basic` | The service-account tools, the same as on `/mcp/sa`, bound to the key's account. It counts against the same request limit as on `/mcp/sa`. |
 | Browser API key (`sgbk_`), as `Bearer` | The Antibrowser tools, the same as on `/mcp/browser`. |
@@ -321,6 +378,8 @@ tool_timeout_sec = 310
 The tool timeout is set well above two minutes, the longest a call to the server stays open, so Codex never stops waiting before Supergood answers. Restart the Codex client after editing the file, then open its MCP server list to verify the connection. See the [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp).
 
 ## Organization tools
+
+These tools require workspace access. On `/mcp`, the public tools remain available after sign-in.
 
 | Tool | Purpose |
 | --- | --- |
@@ -432,21 +491,22 @@ For an action that can take longer than about 100 seconds, call `start_async_run
 
 | Mode | URL | Access | Authentication |
 | --- | --- | --- | --- |
+| Public | `https://mcp.supergood.ai/mcp` | API Report Card and confirmed access requests | None |
 | Organization | `https://mcp.supergood.ai/mcp` | Every platform in the organization, and the Supergood docs | Basic Auth Token from [**Settings > API Keys**](https://dashboard.supergood.ai/settings?tab=apiKeys), a service-account MCP key, a browser API key, or OAuth |
 | Service account | `https://mcp.supergood.ai/mcp/sa` | One service account and the integrations in its platform | Service-account MCP key with Basic auth, or OAuth |
 | Admin | `https://mcp.supergood.ai/mcp/admin` | Members, service accounts and their API keys, platforms, and one run. Organization admins only | OAuth |
 | Antibrowser | `https://mcp.supergood.ai/mcp/browser` | Hosted browser sessions | Browser API key, the Basic Auth Token, or OAuth |
 | Builder | `https://mcp.supergood.ai/mcp/build` | Drafts, tests and deploys in [Project Workspace](https://dashboard.supergood.ai/project-workspace) | OAuth |
 
-Use the organization server. It covers every project and service account in the organization, and its tools take the service account as an argument. Service-account mode binds the MCP connection to one account, and `run_integration` injects that account automatically. The admin, Antibrowser and builder servers are described in [Admin MCP server](#admin-mcp-server), [Antibrowser MCP server](antibrowser-mcp.md) and [Builder MCP server](#builder-mcp-server).
+For organization-wide access, sign in to the standard server. It covers every project and service account in the organization, and its tools take the service account as an argument. Service-account mode binds the MCP connection to one account, and `run_integration` injects that account automatically. The admin, Antibrowser and builder servers are described in [Admin MCP server](#admin-mcp-server), [Antibrowser MCP server](antibrowser-mcp.md) and [Builder MCP server](#builder-mcp-server).
 
-Each URL is a separate connection with its own sign-in. Start with the organization server: its `list_mcp_servers` tool tells an agent which of the others your organization can use and how to add each one. See [Find the other servers from an agent](#find-the-other-servers-from-an-agent).
+Public tools and your workspace use the same URL. After you sign in, the organization server’s `list_mcp_servers` tool tells an agent which of the others your organization can use and how to add each one. See [Find the other servers from an agent](#find-the-other-servers-from-an-agent).
 
 If the platform user has not been provisioned yet, follow [Service Accounts](../guides/platform-authentication.md) before creating its MCP key.
 
 ## Narrow a connection with its URL
 
-Two query parameters on `https://mcp.supergood.ai/mcp` narrow what one connection can do. Use them with a Basic key or with OAuth, as in the examples above: only the URL changes. They never add access the credential does not already have.
+For a signed-out connection limited to lookups, use `https://mcp.supergood.ai/mcp?read_only=true`. It keeps `check_api_coverage` and excludes `request_supergood_access`, even after sign-in. The `service_account` parameter narrows workspace access and leaves the public directory unchanged.
 
 | URL | The connection |
 | --- | --- |
@@ -458,11 +518,11 @@ Two query parameters on `https://mcp.supergood.ai/mcp` narrow what one connectio
 
 The URL narrows the connection that uses it. It does not limit the credential: an organization token or OAuth connection still works on `/mcp` without the parameters. To hand an agent access that cannot reach other accounts, give it the account's service-account MCP key.
 
-A narrowed URL signs in the same way as `/mcp` and uses the same approval. Most clients treat each URL as a separate server with its own sign-in, so give each one its own name in the client. A value the server cannot read, such as `read_only=maybe`, is refused with `400` rather than ignored. The server answers `403` with `service_account_not_found` when the organization has no service account with that id, and `service_account_mismatch` when a service-account key names another account.
+For workspace tools, a narrowed URL signs in the same way as `/mcp` and uses the same approval. Most clients treat each URL as a separate server with its own sign-in, so give each one its own name in the client. A value the server cannot read, such as `read_only=maybe`, is refused with `400` rather than ignored. The server answers `403` with `service_account_not_found` when the organization has no service account with that id, and `service_account_mismatch` when a service-account key names another account.
 
 ## Find the other servers from an agent
 
-An agent connected to the organization server can learn the rest of Supergood without leaving the connection:
+After sign-in, use the organization connection to discover the other servers.
 
 - `list_mcp_servers` lists every Supergood MCP server with what it is for and its URL, and says whether you can connect it: yes, only as an organization admin, or, for the Antibrowser server, not while your organization is a sandbox no person has claimed. For each server you can connect, it gives the `claude mcp add` command and install links for Cursor and VS Code.
 - `list_mcp_servers` also lists your organization's active MCP bundles under `bundleServers`: each bundle's name, description and URL (or where to copy it), and a `claude mcp add` command with a placeholder for the bundle token. A bundle signs in with its own token, not with the organization server's credential.
@@ -506,19 +566,24 @@ It also has `search_docs` and `get_docs_page` for reading these docs, as every S
 
 ## Limits and connection checks
 
+The rate limit for each MCP endpoint depends on how you connect. Guests share an IP allowance. Each organization or service-account credential has its own budget.
+
+- Guest discovery and public tool calls on `/mcp` share a default allowance of 100 requests per IP every 15 minutes. Stream probes and notifications do not count. When the allowance runs out, discovery can prompt for sign-in. To continue as a guest, wait for the allowance to reset. Public calls return HTTP 429 with `Retry-After`.
+- Guest lookups also share 80 Report Card API reads per minute across the MCP service. A new lookup uses one read for the search and a second to fetch a matching card. Cached results use no API reads.
+- A [request for access](#request-access-through-mcp) has its own default limit of five attempts per IP every 15 minutes.
 - A service-account MCP key or `/mcp/sa` connection allows 60 requests a minute per credential, counted across `/mcp/sa` and `/mcp` together.
 - The organization Basic Auth Token and `/mcp` OAuth connections, the admin server and the builder server each allow 100 requests per 15 minutes per credential.
 - A server answers `429` with `Retry-After` when a credential has spent its budget. Failed sign-ins from one IP address are limited separately.
 - A client should initialize a new MCP session if the server returns `404 Session not found` after a deployment or restart.
-- To test setup, ask the client to list Supergood integrations, select one, read its API spec, and explain the required arguments before running anything.
+- To check setup while signed out, call `check_api_coverage` with `{"platform":"ClickUp"}`. For workspace access, list integrations and read an API spec before running anything.
 
 ## For client developers
 
-Supergood follows the MCP authorization specification. A client discovers everything it needs from the server URL.
+Send `initialize` and `tools/list` to `/mcp` without credentials. The standard signed-out list includes two public tools and `list_projects`. Calling `list_projects` prompts for authorization and returns no workspace data while signed out. The guest connection is stateless. Omit `Mcp-Session-Id` and `Authorization` on public requests.
 
 **Step 1: Read the challenge**
 
-A request without a token returns `401` with a `WWW-Authenticate: Bearer` header whose `resource_metadata` value points to the protected resource metadata, for example `https://mcp.supergood.ai/.well-known/oauth-protected-resource/mcp/sa`.
+Both `check_api_coverage` and `request_supergood_access` work without a token on `/mcp`. An access request sends an email, so show the exact application and ask for permission before calling it. A protected request without credentials normally returns `401` with a `WWW-Authenticate: Bearer` header whose `resource_metadata` value points to the protected resource metadata, for example `https://mcp.supergood.ai/.well-known/oauth-protected-resource/mcp/sa`. For ChatGPT, the `list_projects` sign-in prompt can return the challenge in `_meta["mcp/www_authenticate"]` instead.
 
 **Step 2: Find the authorization server**
 

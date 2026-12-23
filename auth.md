@@ -1,6 +1,6 @@
 # auth.md
 
-Use this guide to **request access to the Supergood platform** on someone’s behalf. You need their permission to apply. No Supergood account or Supergood API key is required to apply. After approval and sign-in, they can use both the [Supergood dashboard](https://dashboard.supergood.ai) and the [Supergood MCP server](https://mcp.supergood.ai/mcp).
+Use this guide to **request access to the Supergood platform** on someone’s behalf. You need their permission to apply. No account or key is required to apply or to [connect to Supergood MCP](https://mcp.supergood.ai/llms.txt). Sign in after approval to use the [dashboard](https://dashboard.supergood.ai) and workspace tools.
 
 Supergood generates **atomic, fully documented REST APIs** and MCP tools for tasks you perform **behind a login** in enterprise SaaS applications, web portals and Windows desktop software. Supergood [monitors and automatically maintains the APIs](https://dashboard.supergood.ai/guides/maintaining-integrations.md) as those applications change.
 
@@ -43,11 +43,12 @@ Only request actions the person is authorized to automate. Never ask for service
 
 For [Windows desktop applications](https://dashboard.supergood.ai/guides/desktop-apps.md), including those running on an internal server, mention the desktop app in the request. The Supergood team enables desktop deployments on a setup call.
 
-Optional [agent skills](https://supergood.ai/skills) can help before and after signup. Use [portal-to-api](https://supergood.ai/.well-known/agent-skills/portal-to-api/SKILL.md) to assess a task and [supergood-mcp](https://supergood.ai/.well-known/agent-skills/supergood-mcp/SKILL.md) to connect after approval. To install one skill, use `npx skills add supergood.ai --skill <name>`. To apply, use the steps below or the [signup form](https://supergood.ai/get-api). No skill installation is required. A skill never grants permission to submit a request or connect an account.
+Optional [agent skills](https://supergood.ai/skills) can help before and after signup. Use [portal-to-api](https://supergood.ai/.well-known/agent-skills/portal-to-api/SKILL.md) to assess a task and [supergood-mcp](https://supergood.ai/.well-known/agent-skills/supergood-mcp/SKILL.md) for workspace setup. To install one skill, use `npx skills add supergood.ai --skill <name>`. To apply, use the steps below or the [signup form](https://supergood.ai/get-api). No skill installation is required. A skill never grants permission to submit a request or connect an account.
 
 ## 1. Choose the right action
 
-- **Need access to Supergood?** Use `POST https://supergood.ai/api/v1/signup` with the person’s permission, or offer them the [platform signup form](https://supergood.ai/get-api).
+- **Checking API coverage?** Add `https://mcp.supergood.ai/mcp` as a Streamable HTTP server without credentials. Call `check_api_coverage` with a public name like `{"platform":"ClickUp"}`. Respect sharing limits and ask before sharing an inferred name. A lookup never submits an application.
+- **Need access to Supergood?** Apply once through `request_supergood_access` on that connection or `POST https://supergood.ai/api/v1/signup` with the person’s permission. They can also use the [signup form](https://supergood.ai/get-api).
 - **Already using Supergood?** Open the [dashboard](https://dashboard.supergood.ai) or [connect an agent through MCP](#6-use-supergood-after-approval). Check the organization’s available integrations first.
 
 **Optional research.** If you’re deciding whether the vendor’s own API can do the job, the [API Report Card](https://supergood.ai/api-report-card/api.md) can help. It covers a non-exhaustive list of applications and grades their official APIs. You can skip this lookup and go straight to signup.
@@ -65,6 +66,14 @@ Show every field and ask, “May I request access to Supergood on your behalf? S
 ## 3. Submit once
 
 In `use_case`, **name the specific portal or application** and describe what the person wants to read, create or update in 10–2,000 characters. If you only know a category like “cloud-based ERP,” ask which ERP they use. Include the name even when you also send a Report Card slug.
+
+### Through MCP
+
+Show the person `work_email`, `use_case`, `client` (agent name), `model` and any known Report Card slug in `platform`. Use `unknown` for an unavailable client or model. Explain that Supergood records an agent request from `mcp`, sends a verification email and reviews applications manually.
+
+After explicit confirmation, call `request_supergood_access` with those fields, `on_behalf_confirmed: true` and a new random UUID v4 as `idempotency_key`. Skip the HTTP example below. Read-only connections cannot apply. For `unconfirmed`, check for the email first. For `rate_limited`, wait `retry_after` seconds. Reuse the same tool, key and fields for an identical retry. Confirm any changes before using a fresh key.
+
+### Through the signup API
 
 Replace the sample with confirmed details. Include the client name and actual model or `unknown`. Omit `platform` unless you already know the Report Card slug. Use `source` only if accurate. Set top-level `on_behalf_confirmed` to `true` only after consent.
 
@@ -89,7 +98,7 @@ Idempotency-Key: <new UUID for this request>
 
 ## 4. Hand back to the person
 
-HTTP 202 means Supergood received the platform access request. Keep the `application_id` for reference. These are the relevant fields from the response.
+MCP status `received` or HTTP 202 means Supergood received the platform access request. Keep the `application_id` for reference. These are the relevant fields from the response.
 
 ```json
 {
@@ -100,9 +109,11 @@ HTTP 202 means Supergood received the platform access request. Keep the `applica
 
 Say “I’ve submitted your request for access to Supergood. Please check your work email and confirm your address so Supergood can review your request.”
 
-Stop here. Permission to submit a request does not authorize any reads or writes in the application. The person opens the link themselves. Never ask for a verification link or code. There’s no application polling endpoint. A receipt grants no account, key or MCP access.
+Stop here. Permission to submit a request does not authorize any reads or writes in the application. The person opens the link themselves. Never ask for a verification link or code. There’s no application polling endpoint. A receipt grants no account, key or workspace access.
 
 ## 5. Recover safely
+
+For the HTTP API, use the status code to decide what to do next.
 
 | Result | Action |
 | --- | --- |
@@ -116,7 +127,7 @@ Stop here. Permission to submit a request does not authorize any reads or writes
 Once Supergood approves the request, the person can sign in and use both interfaces with the same account.
 
 - **Web dashboard** — Sign in at [https://dashboard.supergood.ai](https://dashboard.supergood.ai) to build and manage APIs, configure service accounts and review integration logs.
-- **MCP server** — Add [https://mcp.supergood.ai/mcp](https://mcp.supergood.ai/mcp) as a remote server in an OAuth-capable MCP client. The person signs in and authorizes the connection. The agent can then discover and run the organization’s integrations as tools. See the [MCP setup guide](https://mcp.supergood.ai/llms.txt) for client-specific instructions.
+- **MCP workspace tools** — Add [https://mcp.supergood.ai/mcp](https://mcp.supergood.ai/mcp) as a remote server in an OAuth-capable MCP client. The person signs in and authorizes the connection. The agent can then discover and run the organization’s integrations as tools. See the [MCP setup guide](https://mcp.supergood.ai/llms.txt) for client-specific instructions.
 
 Keep credentials out of chat. A 401 alone is never a reason to reapply.
 
