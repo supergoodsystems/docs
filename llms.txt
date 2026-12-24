@@ -57,7 +57,7 @@ Start with the standard URL for public tools. Each additional server needs its o
 
 ## APIs for Desktop Apps
 
-- [APIs for Desktop Apps](https://dashboard.supergood.ai/guides/desktop-apps.md): Supergood for Windows applications that run on a desktop or on a server inside your network.
+- [APIs for Desktop Apps](https://dashboard.supergood.ai/guides/desktop-apps.md): Generate APIs and MCP tools for Windows apps running locally or accessed through a remote desktop, a virtual application or a secure tunnel.
 
 ## API reference: Get started
 
